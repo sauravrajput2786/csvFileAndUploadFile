@@ -20,6 +20,17 @@ return Application::configure(basePath: dirname(__DIR__)) // Applicaton= starts 
             'admin' => \App\Http\Middleware\AdminMiddleware::class, // ⬅️ ADD KIYA
         ]);
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
-    })->create();
+    ->withExceptions(function (Exceptions $exceptions) {
+    $exceptions->render(function (
+        \Illuminate\Auth\AuthenticationException $e,
+        \Illuminate\Http\Request $request
+    ) {
+        // API request hai toh JSON return karo — redirect nahi
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated. Please login first.',
+            ], 401);
+        }
+    });
+})->create();

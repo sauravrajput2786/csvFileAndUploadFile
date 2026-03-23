@@ -18,7 +18,18 @@ class StudentResource extends JsonResource
         return [
             // Basic fields 
                  
-            'id' => $this->id, 
+           'id'         => $this->id,
+            'name'       => $this->name,
+            'email'      => $this->email,
+            'course'     => $this->course,
+            'role'       => $this->role,
+            'status'     => $this->status,
+            'is_admin'   => $this->isAdmin(),
+            'image_url' => $this->image ? asset('storage/'.$this->image) : null,
+            // Agar image exist karti hai → full URL return karo or us url ko db k image column me store kara do
+            'created_at' => $this->created_at?->format('d-m-Y H:i:s'),
+            'deleted_at' => $this->deleted_at?->format('d-m-Y H:i:s'),
+
         ];
     }
 }

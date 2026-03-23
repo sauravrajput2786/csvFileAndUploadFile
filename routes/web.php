@@ -54,6 +54,11 @@ Broadcast::routes(['middleware' => ['auth']]);
     });
 
 
+    // Existing routes ke saath add karo
+       // routes/web.php mein yeh add karo
+        Route::get('/api-dashboard', function () {
+            return view('api-dashboard');
+        })->name('api.dashboard');
 
     // Route::resource('students',StudentController::class); // we are writing this to avoid write this 
     // Route::get('/students', [StudentController::class, 'index']);

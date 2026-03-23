@@ -8,6 +8,7 @@ use App\Models\Student;
 use App\Http\Resources\StudentResource;
 use App\Http\Requests\Api\StoreStudentRequest;
 use App\Http\Requests\Api\UpdateStudentRequest;
+use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
 {
@@ -109,5 +110,58 @@ class StudentController extends Controller
        ]);
     }
 
+     // ── DELETE /api/students/{student} — Soft Delete
+    public function destroy(Student $student) {
+        // laravel automatically do :- $student = Student::findOrFail(5); 
+        // when we write Student $student
+        $student->delete(); // inbuilt function of laravel 
+        return response()->json([
+            'success' => true,
+            'message' => 'Studetn Delete Successfully Done',
+        ]);
+    }
+
+    // GET /api/studetents/trashed/list 
+    // Student::onlyTrashed() means :- WHERE deleted_at IS NOT NULL 
+     // ── GET /api/students/trashed/list ────────────────────
+    public function trashed(Request $request)
+    {
+        $perPage  = min((int) $request->get('per_page', 15), 100);
+        $students = Student::onlyTrashed()
+            ->select('id', 'name', 'email', 'course', 'deleted_at')
+            ->orderBy('deleted_at', 'desc')
+            ->cursorPaginate($perPage);
+
+        return StudentResource::collection($students);
+    }
+
+        // ── POST /api/students/{id}/restore ───────────────────
+    public function restore($id)
+    {
+        $student = Student::onlyTrashed()->findOrFail($id);
+        $student->restore();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Student restored successfully',
+            'data'    => new StudentResource($student),
+        ]);
+    }
+
+    public function forceDelete($id)
+    {
+        $student = Student::onlyTrashed()->findOrFail($id);
+
+        if ($student->image && Storage::disk('public')->exists($student->image)) {
+            Storage::disk('public')->delete($student->image);
+        }
+
+        $student->forceDelete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Student permanently deleted',
+        ]);
+    }
     
 }

@@ -28,6 +28,10 @@ use App\Http\Controllers\Api\StudentController;
 
         // we can add extra softDeletes routes in the future if we will develop a delete functionality 
         // of soft Deletes
+        Route::get('/students/trashed/list',         [StudentController::class, 'trashed']);
+        Route::post('/students/{id}/restore',        [StudentController::class, 'restore']);
+        Route::delete('/students/{id}/force-delete', [StudentController::class, 'forceDelete']);
+
     });
 
 
